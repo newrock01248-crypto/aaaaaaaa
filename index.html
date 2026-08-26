@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>구구단 1분 타임어택 챌린지</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚡</text></svg>">
+</head>
+<body>
+
+  <div class="app-container">
+    <!-- 상단 헤더 -->
+    <header class="header-bar">
+      <div class="logo-tag">
+        <span>⚡ SPEED MATH</span>
+      </div>
+      <button id="sound-toggle-btn" class="icon-btn" title="소리 켜기/끄기" aria-label="사운드 토글">
+        <span id="sound-icon">🔊</span>
+      </button>
+    </header>
+
+    <!-- 1. 시작 화면 -->
+    <section id="start-screen" class="screen">
+      <div class="title-icon">⚡</div>
+      <h1>구구단 1분 타임어택</h1>
+      <p class="subtitle">60초 동안 구구단 문제를 얼마나 많이 맞힐 수 있을까요?<br>당신의 암산 스피드를 시험해보세요!</p>
+
+      <div class="best-score-badge">
+        <span>🏆 내 최고 기록 :</span>
+        <strong id="best-score-display">0개</strong>
+      </div>
+
+      <div class="rules-card">
+        <ul>
+          <li><span class="bullet">✓</span> 제한 시간은 정확히 <strong>60초</strong>입니다.</li>
+          <li><span class="bullet">✓</span> <strong>2단부터 9단까지</strong> 무작위로 출제됩니다.</li>
+          <li><span class="bullet">✓</span> 정답을 입력하면 <strong>엔터 없이도 즉시</strong> 넘어갑니다.</li>
+          <li><span class="bullet">✓</span> 키보드 숫자키 및 화면 키패드를 모두 지원합니다.</li>
+        </ul>
+      </div>
+
+      <button id="start-btn" class="btn-primary">
+        <span>⚡ 게임 시작하기 (Space)</span>
+      </button>
+    </section>
+
+    <!-- 2. 카운트다운 오버레이 (게임 시작 전 3, 2, 1) -->
+    <div id="countdown-overlay" class="hidden">
+      <div id="countdown-number" class="countdown-number">3</div>
+      <div class="countdown-subtext">준비하세요!</div>
+    </div>
+
+    <!-- 3. 게임 플레이 화면 -->
+    <section id="game-screen" class="screen hidden">
+      <!-- 상태 표시바 -->
+      <div class="game-stats-bar">
+        <div class="stat-item">
+          <span class="stat-label">맞춘 개수</span>
+          <span id="stat-score" class="stat-value score">0</span>
+        </div>
+        <div class="stat-item" id="stat-combo-item">
+          <span class="stat-label">연속 정답</span>
+          <span id="stat-combo" class="stat-value combo">0</span>
+        </div>
+      </div>
+
+      <!-- 타이머 프로그레스 바 -->
+      <div class="timer-container">
+        <div class="timer-track">
+          <div id="timer-fill" class="timer-fill"></div>
+        </div>
+        <div class="timer-display">
+          <span>남은 시간</span>
+          <span id="timer-seconds" class="timer-seconds">60초</span>
+        </div>
+      </div>
+
+      <!-- 수식 카드 -->
+      <div id="problem-card" class="problem-card">
+        <div class="problem-text">
+          <span id="num1-text">7</span>
+          <span class="op">×</span>
+          <span id="num2-text">8</span>
+          <span class="equal">=</span>
+        </div>
+      </div>
+
+      <!-- 정답 입력 필드 -->
+      <div class="input-wrapper">
+        <input 
+          type="text" 
+          id="answer-input" 
+          class="answer-input" 
+          placeholder="정답 입력..." 
+          autocomplete="off" 
+          inputmode="numeric" 
+          pattern="[0-9]*" 
+          autofocus
+        />
+      </div>
+
+      <!-- 가상 숫자 키패드 (모바일 및 마우스 사용) -->
+      <div class="keypad">
+        <button class="key-btn" data-key="1">1</button>
+        <button class="key-btn" data-key="2">2</button>
+        <button class="key-btn" data-key="3">3</button>
+        <button class="key-btn" data-key="4">4</button>
+        <button class="key-btn" data-key="5">5</button>
+        <button class="key-btn" data-key="6">6</button>
+        <button class="key-btn" data-key="7">7</button>
+        <button class="key-btn" data-key="8">8</button>
+        <button class="key-btn" data-key="9">9</button>
+        <button class="key-btn action-btn" data-key="backspace" title="지우기">⌫</button>
+        <button class="key-btn" data-key="0">0</button>
+        <button class="key-btn enter-btn" data-key="enter" title="확인">↵</button>
+      </div>
+    </section>
+
+    <!-- 4. 결과 화면 -->
+    <section id="result-screen" class="screen hidden">
+      <div id="res-badge" class="result-badge">🏆</div>
+      <h2 class="result-title">시간 종료!</h2>
+      <div id="res-rank" class="result-rank">구구단 마스터</div>
+      
+      <div id="new-record-badge" class="new-record-alert hidden">
+        <span>🎉 새로운 최고 기록 달성!</span>
+      </div>
+
+      <!-- 성적 요약 카드 그리드 -->
+      <div class="result-stats-grid">
+        <div class="result-stat-box primary">
+          <span class="box-label">맞춘 개수</span>
+          <span id="res-score" class="box-value">0개</span>
+        </div>
+        <div class="result-stat-box success">
+          <span class="box-label">정답률</span>
+          <span id="res-accuracy" class="box-value">0%</span>
+        </div>
+        <div class="result-stat-box danger">
+          <span class="box-label">오답 수</span>
+          <span id="res-wrong" class="box-value">0개</span>
+        </div>
+        <div class="result-stat-box warning">
+          <span class="box-label">문제당 속도</span>
+          <span id="res-speed" class="box-value">0.0초</span>
+        </div>
+      </div>
+
+      <!-- 오답 노트 영역 -->
+      <div id="mistakes-card" class="mistakes-container hidden">
+        <div class="mistakes-title">
+          <span>📝 오답 다시보기</span>
+          <span id="mistakes-count-text">0개</span>
+        </div>
+        <div id="mistakes-list" class="mistakes-list">
+          <!-- JS로 동적 생성 -->
+        </div>
+      </div>
+
+      <!-- 하단 액션 버튼들 -->
+      <div class="result-actions">
+        <button id="home-btn" class="btn-secondary">처음으로</button>
+        <button id="restart-btn" class="btn-primary" style="flex: 2;">
+          <span>🔄 다시 도전하기</span>
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <script src="confetti.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
